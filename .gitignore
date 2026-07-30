@@ -5,3 +5,5 @@
 !LICENSE.md
 remove_bg_and_convert.py
 fix_ekha_and_overflow.py
+
+node_modules/
