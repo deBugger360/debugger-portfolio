@@ -1,9 +1,24 @@
+# OS & Editor
 .DS_Store
-.vscode
+.vscode/
+
+# Documentation & Scripts
 *.md
 !README.md
 !LICENSE.md
-remove_bg_and_convert.py
-fix_ekha_and_overflow.py
+!docs/**/*.md
+*.py
 
-node_modules/
+# Dependencies & Environment
+**/node_modules/
+**/vendor/
+**/.env
+**/.env.*
+!**/.env.example
+
+# Build & Cache Outputs
+**/dist/
+**/.astro/
+backend/storage/*.key
+backend/public/build/
+backend/public/hot

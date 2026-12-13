@@ -1,0 +1,25 @@
+---
+const { organizations } = Astro.props;
+---
+
+{organizations.length > 0 && (
+  <section class="client">
+    <div class="container">
+      <h2 class="h2">Projects, Platforms &amp; Organizations I've Worked With</h2>
+      <div class="logos">
+        {organizations.map((org) => (
+          <img
+            loading="lazy"
+            src={org.logo_url}
+            alt={org.name}
+            class={org.is_reversed_logo ? 'logo reversed-logo' : 'logo'}
+            width="130"
+            height="auto"
+            title={org.name}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
