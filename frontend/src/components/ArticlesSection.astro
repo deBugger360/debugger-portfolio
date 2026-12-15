@@ -1,0 +1,49 @@
+---
+const { articles } = Astro.props;
+---
+
+{articles.length > 0 && (
+  <section class="article">
+    <div class="container">
+      <h2 class="h2" id="blog">My Articles</h2>
+      <div class="article-boxes">
+        {articles.map((article) => (
+          <article class={article.is_featured ? 'article-box featured-article' : 'article-box'}>
+            <div class="article-textbox">
+              <div>
+                <h3 class={article.is_featured ? 'h3' : 'h4'}>{article.title}</h3>
+                {article.excerpt && (
+                  <p class="article-text">{article.excerpt}</p>
+                )}
+              </div>
+              <div class="article-info">
+                {article.external_url && (
+                  <a href={article.external_url} class="link" target="_blank" rel="noopener">
+                    Continue reading
+                  </a>
+                )}
+                <span class="reaction-count">
+                  <img loading="lazy" src="/assets/images/heart-outline.svg" alt="heart" />
+                  {article.reaction_count ?? 0}
+                </span>
+              </div>
+            </div>
+            {article.is_featured && article.cover_image_url && (
+              <picture class="article-illustration">
+                <img
+                  src={article.cover_image_url}
+                  alt={article.title}
+                  loading="lazy"
+                  width="700"
+                  height="500"
+                  class="img-skeleton"
+                />
+              </picture>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+

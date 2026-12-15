@@ -1,0 +1,52 @@
+---
+const { siteSettings } = Astro.props;
+const hero = siteSettings.hero;
+---
+
+<header class="header">
+  <div class="menu-btn-container">
+    <div class="container">
+      <button type="button" class="menu-btn">menu</button>
+    </div>
+  </div>
+
+  <nav class="nav hidden">
+    <ol class="nav-items">
+      <li class="nav-item"><a href="#">Home</a></li>
+      <li class="nav-item"><a href="#work">My Work</a></li>
+      <li class="nav-item"><a href="#blog">See Blog</a></li>
+      <li class="nav-item"><a href="#skills">My Skills</a></li>
+      <li class="nav-item">
+        <a href="#contact" data-focused="last-focused">Contact</a>
+      </li>
+      <li class="nav-item theme-toggle-item">
+        <label class="theme-switch" for="theme-switch">
+          <span class="sr-only">Toggle Theme</span>
+          <input type="checkbox" id="theme-switch" role="switch" />
+        </label>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="container">
+    <div class="header-textbox fade-in">
+      <h1 class="h1">
+        <span>{hero.eyebrow}</span>
+        <span class="gradient-text" data-text={hero.headline}>{hero.headline}</span>
+      </h1>
+
+      <p class="header-text fade-in-delay-1">
+        {hero.intro}
+      </p>
+
+      <div class="header-btns fade-in-delay-2">
+        <a href={hero.primary_cta.url} class="btn btn-cta">{hero.primary_cta.label}</a>
+        <a href={hero.secondary_cta.url} class="btn btn-secondary">{hero.secondary_cta.label}</a>
+      </div>
+      {hero.micro_line && (
+        <p class="micro-line fade-in-delay-3">{hero.micro_line}</p>
+      )}
+    </div>
+  </div>
+</header>
+

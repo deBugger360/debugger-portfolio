@@ -1,0 +1,108 @@
+name: Deploy Backend to Namecheap
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-backend.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Run Laravel Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, json, pdo, pdo_sqlite, bcmath, intl, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        working-directory: backend
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare test environment
+        working-directory: backend
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run PHPUnit test suite
+        working-directory: backend
+        run: php artisan test
+
+  deploy:
+    name: Deploy to Namecheap via SSH
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, json, pdo, pdo_mysql, bcmath, intl, zip
+          coverage: none
+
+      - name: Install production Composer dependencies
+        working-directory: backend
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+
+      - name: Configure SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.NAMECHEAP_SSH_KEY }}
+          SSH_HOST: ${{ secrets.NAMECHEAP_HOST }}
+          SSH_PORT: ${{ secrets.NAMECHEAP_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${SSH_PORT:-21098}" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+
+      - name: Sync backend files to Namecheap
+        env:
+          SSH_HOST: ${{ secrets.NAMECHEAP_HOST }}
+          SSH_USER: ${{ secrets.NAMECHEAP_USER }}
+          SSH_PORT: ${{ secrets.NAMECHEAP_PORT }}
+          DEPLOY_PATH: ${{ secrets.NAMECHEAP_DEPLOY_PATH }}
+        run: |
+          rsync -avz --delete \
+            -e "ssh -p ${SSH_PORT:-21098} -i ~/.ssh/id_ed25519" \
+            --exclude='.env' \
+            --exclude='storage/' \
+            --exclude='public/storage' \
+            --exclude='tests/' \
+            --exclude='node_modules/' \
+            --exclude='database/database.sqlite' \
+            backend/ "${SSH_USER}@${SSH_HOST}:${DEPLOY_PATH}/"
+
+      - name: Run remote Laravel migrations and caches
+        env:
+          SSH_HOST: ${{ secrets.NAMECHEAP_HOST }}
+          SSH_USER: ${{ secrets.NAMECHEAP_USER }}
+          SSH_PORT: ${{ secrets.NAMECHEAP_PORT }}
+          DEPLOY_PATH: ${{ secrets.NAMECHEAP_DEPLOY_PATH }}
+          PHP_BIN: ${{ vars.NAMECHEAP_PHP_BIN || 'php' }}
+        run: |
+          ssh -p "${SSH_PORT:-21098}" -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "
+            set -e
+            cd '${DEPLOY_PATH}'
+            ${PHP_BIN} artisan migrate --force
+            [ -L public/storage ] || ${PHP_BIN} artisan storage:link
+            ${PHP_BIN} artisan optimize:clear
+            ${PHP_BIN} artisan config:cache
+            ${PHP_BIN} artisan route:cache
+            ${PHP_BIN} artisan view:cache
+          "
+

@@ -1,0 +1,36 @@
+---
+const { technologies } = Astro.props;
+
+const grouped = technologies.reduce((acc, tech) => {
+  const key = tech.category || 'Engineering Stack';
+  if (!acc[key]) acc[key] = [];
+  acc[key].push(tech);
+  return acc;
+}, {});
+
+const categories = Object.entries(grouped);
+---
+
+{categories.length > 0 && (
+  <section class="skills" id="skills">
+    <div class="container">
+      <h2 class="h2">Engineering Stack &amp; Capabilities</h2>
+      <div class="skills-grid">
+        {categories.map(([category, items], index) => (
+          <div
+            class="skill-category fade-in-scroll"
+            style={index > 0 ? `animation-delay: ${index * 0.2}s;` : undefined}
+          >
+            <h3 class="h4">{category}</h3>
+            <div class="skill-tags">
+              {items.map((tech) => (
+                <span class="skill-tag">{tech.name}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+

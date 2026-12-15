@@ -1,0 +1,58 @@
+---
+const { siteSettings } = Astro.props;
+const { cta, availability, social_links, footer, identity } = siteSettings;
+
+const iconForPlatform = (platform = '') => {
+  const key = platform.toLowerCase();
+  if (key.includes('github')) return '/assets/images/social-links/github.svg';
+  if (key.includes('dribbble')) return '/assets/images/social-links/dribbble.svg';
+  if (key.includes('linkedin')) return '/assets/images/social-links/linkedin.svg';
+  if (key.includes('twitter') || key === 'x') return '/assets/images/social-links/twitter.svg';
+  if (key.includes('behance')) return '/assets/images/social-links/behance.svg';
+  if (key.includes('codepen')) return '/assets/images/social-links/codepen.svg';
+  return '/assets/images/social-links/github.svg';
+};
+---
+
+<section class="cta-banner premium-cta" id="contact">
+  <div class="container">
+    <h2 class="h2">{cta.heading}</h2>
+    <p class="cta-subtitle">{cta.subtitle}</p>
+    <a href={cta.button_url || `mailto:${identity.contact_email}`} class="btn btn-cta">
+      {cta.button_label}
+    </a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-content">
+      {availability.is_available && (
+        <div class="availability-badge">
+          <span class="pulse-dot"></span>
+          <span class="availability-text">{availability.text}</span>
+        </div>
+      )}
+
+      <nav>
+        <ol class="footer-links">
+          {social_links.map((link) => (
+            <li class="footer-link">
+              <a title={link.platform} href={link.url} target="_blank" rel="noopener">
+                <img loading="lazy" src={iconForPlatform(link.platform)} alt={link.platform} />
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <p class="footer-text">
+        &copy; <span>{footer.copyright_year || '2026'}</span> - {footer.text || 'Designed & Engineered by'}{' '}
+        <a target="_blank" rel="noopener" href="https://www.linkedin.com/in/churchill-emmanuel-130725130/">
+          {identity.owner_name}.
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>
+

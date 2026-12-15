@@ -1,0 +1,32 @@
+---
+const { testimonials } = Astro.props;
+---
+
+{testimonials.length > 0 && (
+  <section class="testimonials-section">
+    <div class="container">
+      <h2 class="h2">Testimonials</h2>
+      <ol class="testimonials">
+        {testimonials.map((item) => (
+          <li class="testimonial">
+            <blockquote class="testimonial-text">{item.content}</blockquote>
+            <figure class="testimonial-author">
+              {item.avatar_url && (
+                <img loading="lazy" src={item.avatar_url} alt={item.author_name} />
+              )}
+              <figcaption>
+                <h3 class="testimonial-author-name">{item.author_name}</h3>
+                {(item.author_role || item.organization) && (
+                  <p class="testimonial-author-job">
+                    {[item.author_role, item.organization].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+              </figcaption>
+            </figure>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+)}
+

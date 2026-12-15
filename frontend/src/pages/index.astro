@@ -1,0 +1,84 @@
+---
+import '../styles/portfolio.css';
+import { fetchPortfolioData } from '../lib/api.js';
+import HeroHeader from '../components/HeroHeader.astro';
+import Organizations from '../components/Organizations.astro';
+import Capabilities from '../components/Capabilities.astro';
+import SelectedWork from '../components/SelectedWork.astro';
+import ApproachPhilosophy from '../components/ApproachPhilosophy.astro';
+import SkillsStack from '../components/SkillsStack.astro';
+import ArticlesSection from '../components/ArticlesSection.astro';
+import TestimonialsSection from '../components/TestimonialsSection.astro';
+import NowPlaying from '../components/NowPlaying.astro';
+import FooterSection from '../components/FooterSection.astro';
+
+const {
+  siteSettings,
+  organizations,
+  services,
+  projects,
+  technologies,
+  articles,
+  testimonials,
+} = await fetchPortfolioData();
+
+const pageTitle = siteSettings.seo?.title || siteSettings.identity.site_title;
+const pageDescription = siteSettings.seo?.description || siteSettings.identity.short_bio;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index, follow" />
+    <meta name="description" content={pageDescription} />
+
+    <meta itemprop="name" content={pageTitle} />
+    <meta itemprop="description" content={pageDescription} />
+    <meta itemprop="image" content="/assets/images/sharing-card.png" />
+
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="c0b44f1b-9809-4520-89eb-e4235ecf8e80"></script>
+
+    <meta property="og:url" content="https://debugger-portfolio.vercel.app" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:image" content="/assets/images/sharing-card.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content="/assets/images/sharing-card.png" />
+
+    <link rel="shortcut icon" href="/assets/images/favicon.png" type="image/png" />
+    <link rel="preload" href="/assets/fonts/Mona-Sans.woff2" as="font" type="font/woff2" crossorigin />
+
+    <script src="/scripts/portfolio.js" defer></script>
+
+    <title>{pageTitle}</title>
+  </head>
+
+  <body>
+    <script is:inline>
+      const theme = localStorage.getItem('theme') || 'dark';
+      document.body.classList.add(theme);
+    </script>
+
+    <HeroHeader siteSettings={siteSettings} />
+
+    <main>
+      <Organizations organizations={organizations} />
+      <Capabilities services={services} />
+      <SelectedWork projects={projects} />
+      <ApproachPhilosophy />
+      <SkillsStack technologies={technologies} />
+      <ArticlesSection articles={articles} />
+      <TestimonialsSection testimonials={testimonials} />
+      <NowPlaying />
+    </main>
+
+    <FooterSection siteSettings={siteSettings} />
+  </body>
+</html>
