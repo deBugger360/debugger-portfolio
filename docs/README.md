@@ -7,6 +7,7 @@
 - [REST API Architecture](./architecture/api-architecture.md) — `/api/v1/*` endpoints, response contracts, and security rules.
 - [Frontend Architecture](./architecture/frontend-architecture.md) — Astro 7 component structure, central API client (`src/lib/api.js`), and fallback behavior.
 - [Publishing & Rebuild Workflow](./architecture/publishing-workflow.md) — Static rebuild strategy, deploy hooks, and failure handling.
+- [CI/CD Deployment to Namecheap](./architecture/deployment-cicd.md) — GitHub Actions SSH/rsync pipeline, secrets, and cPanel setup.
 - [Architecture Decision Records](./decisions/architecture-decisions.md) — Key architectural decisions and trade-offs.
 - [Test Report](./testing/test-report.md) — Automated verification results and known limitations.
 

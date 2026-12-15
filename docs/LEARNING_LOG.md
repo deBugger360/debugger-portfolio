@@ -273,3 +273,19 @@ This is a chronological record of implementation milestones, architectural conce
 ### Concepts Learned
 
 - **Automated vs. Manual Verification:** Automated tests (`RefreshDatabase` + `astro build`) prove schema integrity, API contracts, and build health, while visual design preservation and live database connectivity still require manual verification in the target environment.
+
+---
+
+## 2026-12-14 — CI/CD Pipeline for Namecheap Backend (`.github/workflows/deploy-backend.yml`)
+
+### What Was Implemented
+
+- Created `.github/workflows/deploy-backend.yml` with two jobs:
+  1. `test`: installs Composer dependencies and runs `php artisan test` against SQLite `:memory:`.
+  2. `deploy` (`needs: test`): installs `--no-dev --optimize-autoloader` dependencies, syncs `backend/` to Namecheap via `rsync` over SSH (excluding `.env`, `storage/`, `public/storage`, `tests/`), and runs `migrate --force`, `storage:link`, and cache optimization remotely.
+- Created `docs/architecture/deployment-cicd.md` documenting GitHub Secrets and one-time Namecheap cPanel setup.
+
+### Concepts Learned
+
+- **Test-Gated Deployments (`needs: test`):** Putting `deploy` behind `needs: test` ensures failing migrations or API regressions never reach production.
+- **Stateful Exclusions in `rsync --delete`:** Using `--delete` keeps production clean of deleted files, so `.env`, `storage/`, and `public/storage` *must* be excluded to avoid wiping production credentials or uploaded images.
