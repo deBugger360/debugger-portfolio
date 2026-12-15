@@ -98,6 +98,7 @@ jobs:
           ssh -p "${SSH_PORT:-21098}" -i ~/.ssh/id_ed25519 "${SSH_USER}@${SSH_HOST}" "
             set -e
             cd '${DEPLOY_PATH}'
+            mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
             if [ -n '${PHP_BIN}' ]; then
               PHP_CMD='${PHP_BIN}'
             elif [ -x /opt/alt/php83/usr/bin/php ]; then
