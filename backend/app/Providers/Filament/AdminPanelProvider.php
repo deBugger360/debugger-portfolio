@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->brandName('Debug Lab CMS')
+            ->brandName('')
             ->font('Inter')
             ->colors([
                 'primary' => Color::Indigo,
